@@ -1,6 +1,7 @@
+---
 name: Deploy Site to Pages
 
-on:
+'on':
   push:
     branches: ["main"]
     paths:
@@ -20,9 +21,11 @@ concurrency:
 
 env:
   DOTNET_VERSION: "10.0.x"
-  RESUME_PROJECT: "./Resume/Resume.Frontend/Resume.Frontend.csproj"
+  RESUME_DIR: "./Resume"
+  RESUME_PROJECT: "./Resume.Frontend/Resume.Frontend.csproj"
   TARGET_FRAMEWORK: "net10.0-browserwasm"
-  PUBLISH_DIR: "./Resume/Resume.Frontend/bin/Release/net10.0-browserwasm/publish/wwwroot"
+  PUBLISH_DIR: >-
+    ./Resume/Resume.Frontend/bin/Release/net10.0-browserwasm/publish/wwwroot
 
 jobs:
   build:
@@ -40,12 +43,21 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Install WASM tools
+        working-directory: ${{ env.RESUME_DIR }}
         run: dotnet workload install wasm-tools
 
       - name: Restore workloads
+        working-directory: ${{ env.RESUME_DIR }}
         run: dotnet workload restore ${{ env.RESUME_PROJECT }}
 
+      - name: Verify .NET SDK and workloads
+        working-directory: ${{ env.RESUME_DIR }}
+        run: |
+          dotnet --info
+          dotnet workload list
+
       - name: Publish Uno WASM
+        working-directory: ${{ env.RESUME_DIR }}
         run: >
           dotnet publish ${{ env.RESUME_PROJECT }}
           -c Release
