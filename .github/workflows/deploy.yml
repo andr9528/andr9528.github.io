@@ -4,6 +4,7 @@ on:
   push:
     branches: ["main"]
     paths:
+      - 'Resume'
       - 'Resume/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
